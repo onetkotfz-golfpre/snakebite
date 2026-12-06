@@ -1,0 +1,36 @@
+Build a complete local web application called "Snake Bite Terminal" — an authorized cybersecurity training and red-team laboratory terminal simulator powered by a local Ollama LLM (http://localhost:11434/api/generate, default model: "snakebite-sim").
+
+Tech Stack:
+- React 19 + TypeScript + Vite + Tailwind CSS v4 + lucide-react
+- Runs locally on port 3000 with zero external cloud dependencies when using Ollama.
+
+Core Architecture & Features to Build:
+1. Simulation Engine Layer (src/lib/ollama.ts):
+   - Connects directly to Ollama's POST /api/generate endpoint (stream: false) with configurable endpoint URL and model name stored in localStorage, plus a "Test Connection" button.
+   - Simulates realistic CLI output for security lab tools: Recon (nmap, gobuster, nslookup, bettercap), Vulnerability Scanning (nuclei, nikto, searchsploit), Exploitation Simulation (msfconsole, sqlmap, commix), Post-Exploitation (linpeas, winpeas, mimikatz, lsassy, responder, hydra, john, hashcat), and Packet Capture (tcpdump, tshark, sniff_remote).
+   - Extracts structured JSON network nodes (IP, hostname, services, status) from recon output.
+   - Provides a Tactical Advisor (1–3 sentence methodology next steps) and Vulnerability Intel suggestions (nodeIp, service, vulnerability, severity, CVE, suggested command).
+
+2. Interactive Terminal & Workflow Queue (src/components/Terminal.tsx):
+   - Dark obsidian (#0A0C10) + crimson (#E11D48) UI with JetBrains Mono & Plus Jakarta Sans.
+   - Dual prompt mode: standard shell (`snakebite >`) and interactive `msfconsole` mode (`msf6 >` with use, set, exploit, back, exit).
+   - Syntax highlighting for IPv4 addresses, ports (`80/tcp`), CVEs, and status keywords.
+   - Session Audit Log and After-Action Report (AAR) export to JSON and Markdown.
+
+3. Guided Tool Suite & Options Builder:
+   - Visual configurator for every tool with use-case presets, dropdowns, toggles, multi-select flags, target input, and live command preview with "Run in Terminal", "Stage in CLI", and "Save as Custom Tool".
+
+4. Guided Workflow Wizard:
+   - 3-step wizard: (1) Select testing phase (Recon, Vuln Assessment, Exploitation, Post-Exploitation, Capture), (2) Choose an objective or enter a custom objective, (3) Get tailored ready-to-run commands with one-click customize, stage, or run.
+
+5. Scenario Playbook with Terminal Workflow Queue:
+   - Pre-defined lab missions ("Web Server Enumeration", "Internal Network Pivot", "External Web Application & API Compromise", "Active Directory Domain Escalation", "Linux Server Foothold to Root").
+   - Selecting any mission automatically loads its ordered sequence of commands into a Terminal Workflow Queue panel inside the Terminal view, allowing the user to click "Run Next", "Run Sequence" (runs all steps sequentially), jump to any step, or clear the queue.
+
+6. Network Topology, Packet Capture & Custom Registry:
+   - Topology view showing discovered hosts and open services.
+   - Packet Capture view for configuring local tcpdump/tshark or remote capture parameters, inspecting simulated packet frames, and downloading valid binary `.pcap` files.
+   - Custom Tool Registry allowing `{target}` command templates saved in localStorage.
+
+7. Desktop / Local Launchers:
+   - Include a Vite PWA manifest/service worker for offline installability and an Electron entrypoint (`electron-main.cjs`) pointing to `dist/index.html` or `http://localhost:3000`.
